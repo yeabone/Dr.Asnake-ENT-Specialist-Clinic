@@ -1,0 +1,6 @@
+{
+  "name": "Dr. Asnake ENT Specialist Clinic",
+  "description": "ዲጂታል የህክምና መረጃ ማስተዳደሪያ ሲስተም - ዶክተር አስናቀ የአንገት በላይ ስፔሻሊት ክሊኒክ (Digital Medical Record Management System for Dr. Asnake ENT Specialist Clinic)",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

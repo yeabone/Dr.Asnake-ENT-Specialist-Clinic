@@ -1,0 +1,87 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- REUSABLE SECURITY PRIMITIVES ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- VALIDATION HELPER FUNCTIONS ---
+    function isValidPatient(p) {
+      return p.id is string && p.id.size() >= 3 && p.id.size() <= 64
+        && p.fullName is string && p.fullName.size() >= 2 && p.fullName.size() <= 128
+        && p.age is number && p.age >= 0 && p.age <= 150
+        && (p.gender == 'Male' || p.gender == 'Female')
+        && p.phoneNumber is string && p.phoneNumber.size() >= 9 && p.phoneNumber.size() <= 20
+        && p.status is string && p.status.size() <= 64
+        && p.registeredAt is string && p.registeredAt.size() <= 64
+        && p.payments is list
+        && p.labTests is list
+        && p.prescriptions is list
+        && p.surgeries is list;
+    }
+
+    function isValidStaff(s) {
+      return s.id is string && s.id.size() >= 3 && s.id.size() <= 64
+        && s.fullName is string && s.fullName.size() >= 2 && s.fullName.size() <= 128
+        && (s.role == 'doctor' || s.role == 'card' || s.role == 'triage' || s.role == 'lab' || s.role == 'pharmacy' || s.role == 'admin')
+        && s.roleNameAm is string && s.roleNameAm.size() <= 128
+        && s.phoneNumber is string && s.phoneNumber.size() >= 9 && s.phoneNumber.size() <= 20
+        && s.username is string && s.username.size() >= 2 && s.username.size() <= 64
+        && (s.status == 'Active' || s.status == 'Inactive')
+        && s.createdAt is string && s.createdAt.size() <= 64;
+    }
+
+    function isValidInventoryItem(i) {
+      return i.id is string && i.id.size() >= 3 && i.id.size() <= 64
+        && i.name is string && i.name.size() >= 2 && i.name.size() <= 128
+        && (i.category == 'Pharmacy' || i.category == 'Laboratory')
+        && i.stock is number && i.stock >= 0
+        && i.minStock is number && i.minStock >= 0
+        && i.unitPrice is number && i.unitPrice >= 0
+        && i.unit is string && i.unit.size() <= 64;
+    }
+
+    // --- COLLECTION MATCHES ---
+
+    match /patients/{patientId} {
+      allow read: if true;
+      allow create: if isValidId(patientId) && isValidPatient(incoming());
+      allow update: if isValidId(patientId) && isValidPatient(incoming())
+                       && incoming().id == existing().id; // ID must be immutable
+      allow delete: if false; // Patient files are permanent clinical documents and must never be deleted
+    }
+
+    match /staff/{staffId} {
+      allow read: if true;
+      allow create, update: if isValidId(staffId) && isValidStaff(incoming());
+      allow delete: if isValidId(staffId);
+    }
+
+    match /inventory/{itemId} {
+      allow read: if true;
+      allow create: if isValidId(itemId) && isValidInventoryItem(incoming());
+      allow update: if isValidId(itemId) && isValidInventoryItem(incoming())
+                       && incoming().id == existing().id; // ID must be immutable
+      allow delete: if isValidId(itemId);
+    }
+  }
+}

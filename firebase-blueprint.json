@@ -1,0 +1,134 @@
+{
+  "entities": {
+    "Patient": {
+      "title": "Patient",
+      "description": "Patient record containing registration, vitals, lab tests, prescriptions, surgeries, and payments",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Patient card number (e.g. ENT-2026-0001)" },
+        "fullName": { "type": "string", "description": "Patient's full name" },
+        "age": { "type": "number", "description": "Patient's age in years" },
+        "gender": { "type": "string", "enum": ["Male", "Female"], "description": "Patient's gender" },
+        "phoneNumber": { "type": "string", "description": "Patient's phone number" },
+        "registeredAt": { "type": "string", "format": "date-time", "description": "Timestamp when patient was registered" },
+        "status": { "type": "string", "description": "Current clinical and workflow status of the patient" },
+        "vitals": {
+          "type": "object",
+          "properties": {
+            "weight": { "type": "number" },
+            "bloodPressure": { "type": "string" },
+            "temperature": { "type": "number" },
+            "heartRate": { "type": "number" },
+            "respiratoryRate": { "type": "number" },
+            "additionalNotes": { "type": "string" }
+          }
+        },
+        "labTests": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "testName": { "type": "string" },
+              "orderedBy": { "type": "string" },
+              "orderedAt": { "type": "string" },
+              "status": { "type": "string" },
+              "result": { "type": "string" },
+              "price": { "type": "number" }
+            }
+          }
+        },
+        "prescriptions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "medicineName": { "type": "string" },
+              "dosage": { "type": "string" },
+              "duration": { "type": "string" },
+              "quantity": { "type": "number" },
+              "unitPrice": { "type": "number" },
+              "isAvailableInClinic": { "type": "boolean" },
+              "status": { "type": "string" }
+            }
+          }
+        },
+        "surgeries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "surgeryType": { "type": "string" },
+              "scheduledDate": { "type": "string" },
+              "notes": { "type": "string" },
+              "price": { "type": "number" },
+              "status": { "type": "string" }
+            }
+          }
+        },
+        "doctorDiagnosis": { "type": "string" },
+        "doctorNotes": { "type": "string" },
+        "registrationFeePaid": { "type": "boolean" },
+        "payments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "type": { "type": "string" },
+              "amount": { "type": "number" },
+              "date": { "type": "string" },
+              "description": { "type": "string" }
+}
+          }
+        }
+      },
+      "required": ["id", "fullName", "age", "gender", "phoneNumber", "registeredAt", "status", "payments"]
+    },
+    "Staff": {
+      "title": "Staff",
+      "description": "Clinical and administrative staff members who can access the system",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "fullName": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "card", "triage", "doctor", "lab", "pharmacy"] },
+        "roleNameAm": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "username": { "type": "string" },
+        "status": { "type": "string", "enum": ["Active", "Inactive"] },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "fullName", "role", "roleNameAm", "phoneNumber", "username", "status", "createdAt"]
+    },
+    "InventoryItem": {
+      "title": "InventoryItem",
+      "description": "Stock of medical, pharmacy, and laboratory items available in the clinic",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string", "enum": ["Pharmacy", "Laboratory"] },
+        "stock": { "type": "number" },
+        "minStock": { "type": "number" },
+        "unitPrice": { "type": "number" },
+        "unit": { "type": "string" },
+        "expiryDate": { "type": "string" }
+      },
+      "required": ["id", "name", "category", "stock", "minStock", "unitPrice", "unit"]
+    }
+  },
+  "firestore": {
+    "/patients/{patientId}": {
+      "schema": "Patient",
+      "description": "Patient records collection"
+    },
+    "/staff/{staffId}": {
+      "schema": "Staff",
+      "description": "Clinical staff member collection"
+    },
+    "/inventory/{itemId}": {
+      "schema": "InventoryItem",
+      "description": "Medical items and pharmacy stock inventory"
+    }
+  }
+}
